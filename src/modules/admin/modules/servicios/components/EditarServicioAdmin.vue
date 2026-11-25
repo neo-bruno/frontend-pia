@@ -270,25 +270,15 @@ export default {
         // INFORMACIÓN
         // ========================================
 
-        const condicion =
-          servicioEncontrado.condiciones?.length ?
-          servicioEncontrado.condiciones[0] :
-          null;
+        const condicion = servicioEncontrado.condicion || servicioEncontrado.condiciones?.[0] || null;
 
         this.informacionInicial = {
-
           servicio: {
-
             id: servicioEncontrado.id,
-
             nombre: servicioEncontrado.nombre,
-
             descripcion: servicioEncontrado.descripcion || "",
-
             duracion: Number(servicioEncontrado.duracion),
-
             precio: Number(servicioEncontrado.precio),
-
           },
 
           condicion: condicion ?
@@ -525,10 +515,17 @@ export default {
 
         this.videosIniciales = videos || [];
 
-        const respuesta = await updateService(
-          this.servicioId,
-          this.informacionInicial
-        );
+        const datos = {
+          ...this.informacionInicial,
+          condicion: this.informacionInicial.condicion
+            ? {
+                ...this.informacionInicial.condicion,
+                servicioId: this.servicioId,
+              }
+            : null,
+        };
+
+        const respuesta = await updateService(this.servicioId, datos);
 
         if (respuesta.status === 200) {
           this.$swal({

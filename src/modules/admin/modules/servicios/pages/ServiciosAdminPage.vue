@@ -163,7 +163,7 @@
         <v-list-item prepend-icon="mdi-image-filter-drama-outline" title="Gestionar condición" @click="gestionarCondicion">
           <template #subtitle>
             {{
-              servicioSeleccionado?.condiciones?.length
+              servicioSeleccionado?.condicion
                 ? "Tiene una condición"
                 : "Sin condición configurada"
             }}
@@ -219,9 +219,11 @@
      GESTIONAR CONDICIÓN
 ================================================== -->
 <EditarCondicionAdmin
+  v-if="servicioSeleccionado"
   v-model="mostrarCondicion"
-  :condicionId="servicioSeleccionado?.condicion?.id || null"
-  @guardado="condicionGuardada"
+  :condicion-id="servicioSeleccionado.condicion?.id ?? null"
+  :servicio-id="servicioSeleccionado.id"
+  @saved="condicionGuardada"
 />
 
 <EditarFotosAdmin
@@ -351,6 +353,23 @@ export default {
   methods: {
     urlQrGerencia,   
 
+    getFileUrl(url) {
+      if (!url) return null;
+
+      if (/^https?:\/\//i.test(url)) {
+        return url;
+      }
+
+      const serverUrl = import.meta.env.VITE_SERVER_URL;
+
+      if (!serverUrl) {
+        console.error("VITE_SERVER_URL no está configurada");
+        return null;
+      }
+
+      return `${serverUrl.replace(/\/+$/, "")}/${url.replace(/^\/+/, "")}`;
+    },
+
     condicionGuardada(condicion) {
       if (!this.servicioSeleccionado) {
         return;
@@ -378,9 +397,9 @@ export default {
           archivo.tipo === "FOTO" &&
           archivo.principal === true
       );
-
+      
       return archivo?.url
-        ? `http://localhost:3000${archivo.url}`
+        ? this.getFileUrl(archivo.url)
         : null;
     },
 

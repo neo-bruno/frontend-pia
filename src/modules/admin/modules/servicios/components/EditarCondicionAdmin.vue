@@ -385,6 +385,11 @@ export default {
       default: null,
     },
 
+    servicioId: {
+      type: [Number, String],
+      required: true,
+    },
+
   },
 
   emits: [
@@ -755,6 +760,8 @@ export default {
 
       try {
         const data = {
+          servicioId: Number(this.servicioId),
+
           nombre: this.form.nombre.trim(),
           descripcion: this.form.descripcion?.trim() || null,
           requiere_adelanto: this.form.requiere_adelanto,
@@ -762,8 +769,7 @@ export default {
             ? this.form.tipo_adelanto
             : undefined,
           monto_adelanto:
-            this.form.requiere_adelanto &&
-            this.form.tipo_adelanto === "MONTO"
+            this.form.requiere_adelanto && this.form.tipo_adelanto === "MONTO"
               ? Number(this.form.monto_adelanto)
               : null,
           porcentaje_adelanto:
@@ -772,15 +778,13 @@ export default {
               ? Number(this.form.porcentaje_adelanto)
               : null,
           permite_reprogramar: this.form.permite_reprogramar,
-          limite_horas_reprogramacion:
-            this.form.permite_reprogramar
-              ? Number(this.form.limite_horas_reprogramacion)
-              : null,
+          limite_horas_reprogramacion: this.form.permite_reprogramar
+            ? Number(this.form.limite_horas_reprogramacion)
+            : null,
           permite_cancelar: this.form.permite_cancelar,
-          limite_horas_cancelacion:
-            this.form.permite_cancelar
-              ? Number(this.form.limite_horas_cancelacion)
-              : null,
+          limite_horas_cancelacion: this.form.permite_cancelar
+            ? Number(this.form.limite_horas_cancelacion)
+            : null,
         };
         let response;
         // -----------------------------------------------------
