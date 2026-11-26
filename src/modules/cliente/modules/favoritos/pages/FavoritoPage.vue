@@ -299,18 +299,19 @@ export default {
     getFileUrl,
 
     abrirNegocioFavorito(negocio) {
-      if (!negocio) return;
-      console.log(negocio)
-      // Conserva la navegación que utiliza PIA
-      // para abrir el detalle público del negocio.
-      if (negocio.slug) {
-        this.$router.push({
-          name: "NegocioPublico",
-          params: {
-            slug: negocio.slug
-          },
-        });
+      if (!negocio?.slug) {
+        console.warn("El negocio no tiene slug público:", negocio);
+        return;
       }
+
+      this.$router.push({
+        name: "perfil-negocio",
+        params: {
+          slug: negocio.slug,
+        },
+      }).catch((error) => {
+        console.error("Error al abrir el negocio favorito:", error);
+      });
     },
 
     abrirProfesionalFavorito(profesional) {
