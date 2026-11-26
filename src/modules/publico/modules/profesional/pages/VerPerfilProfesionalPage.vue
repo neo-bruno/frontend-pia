@@ -34,7 +34,12 @@
         {{ profesional.profesional.nombre }}
       </h1>
 
-      <div class="tipo-profesional">
+      <a v-if="profesional.profesional.telefono" class="tipo-profesional pt-0" :href="`https://wa.me/591${profesional.profesional.telefono}?text=${encodeURIComponent('Hola, quisiera consultar sobre tus servicios.')}`" target="_blank" rel="noopener noreferrer">
+        <v-icon color="primary">mdi-whatsapp</v-icon>
+        {{ profesional.profesional.telefono }}
+      </a>
+
+      <div class="tipo-profesional">        
         {{ profesional.profesional.tipos?.map(t => t.nombre).join(', ') }}
       </div>
 
@@ -199,8 +204,8 @@ export default {
 }
 
 .foto-container {
-  width: 68px;
-  height: 68px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid #eeeeee;

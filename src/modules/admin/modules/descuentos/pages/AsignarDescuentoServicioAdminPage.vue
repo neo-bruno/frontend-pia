@@ -1463,31 +1463,33 @@ export default {
 }
 
 .espacio-inferior {
-
-  height: 120px;
-
+  height: 140px;
 }
 
 .barra-guardar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
 
-  position: sticky;
-
-  bottom: 76px;
-
-  z-index: 3;
+  width: calc(100% - 24px);
+  max-width: 760px;
+  box-sizing: border-box;
 
   padding: 12px;
-
-  margin: 12px -2px 0;
+  margin: 0;
 
   border: 1px solid #e2eaf2;
-
   border-radius: 14px;
-
   background: rgb(var(--v-theme-surface));
-
   box-shadow: 0 -5px 18px rgb(20 40 60 / 5%);
+}
 
+@media (min-width: 600px) {
+  .barra-guardar {
+    bottom: 16px;
+  }
 }
 
 .resumen-guardar {
@@ -1927,5 +1929,8 @@ export default {
 
 .servicio-fila {
   cursor: pointer;
+}
+.asignar-page {
+  padding-bottom: 160px;
 }
 </style>

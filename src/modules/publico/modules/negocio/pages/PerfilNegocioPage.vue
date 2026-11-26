@@ -254,7 +254,54 @@
       <v-btn class="reservar-boton" block size="x-large" color="primary" rounded="xl" prepend-icon="mdi-account-multiple" @click="irAProfesionales">
         Ver Profesionales
       </v-btn>
-    </section>
+
+      <!-- ========================================= -->
+      <!-- GALERÍA DEL NEGOCIO -->
+      <!-- ========================================= -->
+
+      <section v-if="fotos.length || videos.length" class="bloque sobre-bloque galeria-negocio">
+        <!-- FOTOGRAFÍAS -->
+        <div v-if="fotos.length" class="galeria-seccion">
+          <h3>
+            <v-icon color="primary">mdi-image-multiple</v-icon>
+            Galería de fotos
+          </h3>
+
+          <div class="galeria-fotos">
+            <div v-for="(foto, index) in fotos" :key="foto.id" class="galeria-foto">
+              <v-img :src="getFileUrl(foto.url)" aspect-ratio="1" cover class="foto-negocio" @click="abrirGaleria(index, foto)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- VIDEOS -->
+        <div v-if="videos.length" class="galeria-seccion">
+          <h3 class="galeria-titulo">
+            <v-icon color="primary">mdi-play-circle-outline</v-icon>
+            Videos del negocio
+          </h3>
+
+          <div class="galeria-videos">
+            <div
+              v-for="(video, index) in videos"
+              :key="video.id"
+              class="galeria-video"
+              @click="abrirGaleria(index, video)"
+            >
+              <video
+                :src="getFileUrl(video.url)"
+                muted
+                playsinline
+                preload="metadata"
+              />
+              <v-icon class="video-play-icon" color="white" size="40">
+                mdi-play-circle
+              </v-icon>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>    
 
     <!-- ================= PROFESIONALES ================= -->
     <section v-else-if="tab === 'profesionales'" class="contenido">
@@ -433,6 +480,60 @@
 <!-- ACCESO DEL CLIENTE -->
 <LoginCliente v-model="dialogoLoginCliente" @login="clienteAutenticado"/>
 
+
+<!-- ========================================= -->
+<!-- DIALOG GALERÍA DEL NEGOCIO -->
+<!-- ========================================= -->
+ <v-dialog v-model="dialogGaleria" fullscreen scrim="black">
+
+    <div class="visor-galeria">
+
+      <!-- CABECERA -->
+      <div class="visor-header">
+
+        <strong>
+          {{ archivoSeleccionado?.tipo === 'FOTO' ? 'Fotografía del negocio' : 'Video del negocio' }}
+        </strong>
+
+        <span>
+          {{ fotoActual + 1 }} / {{ archivoSeleccionado?.tipo === 'FOTO' ? fotos.length : videos.length }}
+        </span>
+
+        <v-btn icon="mdi-close" variant="text" color="white" size="40" @click="cerrarGaleria" />
+
+      </div>
+
+      <!-- VISOR -->
+      <v-carousel v-model="fotoActual" class="visor-carousel" hide-delimiter-background show-arrows="hover" height="100%">
+
+        <v-carousel-item v-if="archivoSeleccionado?.tipo === 'FOTO'" v-for="foto in fotos" :key="foto.id">
+
+          <div class="foto-contenedor">
+            <img :src="getFileUrl(foto.url)" :alt="foto.nombre || 'Trabajo realizado'" class="foto-grande" />
+          </div>
+
+        </v-carousel-item>
+
+        <v-carousel-item v-if="archivoSeleccionado?.tipo === 'VIDEO'">
+
+          <div class="foto-contenedor">
+            <video              
+              :src="getFileUrl(archivoSeleccionado.url)"
+              controls
+              autoplay
+              playsinline
+              class="galeria-dialog-video"
+            />
+          </div>
+
+        </v-carousel-item>
+
+      </v-carousel>
+
+    </div>
+
+  </v-dialog>
+
 </template>
 
 <script>
@@ -468,6 +569,14 @@ export default {
       dialogoLoginCliente: false,
       favoritoPendiente: false,
       procesandoFavorito: false,
+
+      fotos: [],
+      videos: [],
+
+      // Visor de archivos
+      fotoActual: 0,
+      dialogGaleria: false,
+      archivoSeleccionado: null,
     }
   },
 
@@ -853,7 +962,7 @@ export default {
         // NEGOCIO
         // =========================================
         const negocio = payload.negocio ?? payload;
-
+        
         this.negocio = negocio;
 
         await this.verificarFavorito();
@@ -880,14 +989,24 @@ export default {
           this.resenas = negocio.calificaciones;
         } else {
           this.resenas = [];
-        }
-
-        console.log('RESEÑAS DEL NEGOCIO:', this.resenas);
+        }        
 
         // =========================================
         // HORARIOS
         // =========================================
         this.horarios = Array.isArray(payload.horarios) ? payload.horarios : Array.isArray(negocio.horarios) ? negocio.horarios : [];
+        
+        // =========================================
+        // FOTOS DEL NEGOCIO
+        // =========================================
+        this.fotos = Array.isArray(payload.fotos) ? payload.fotos : [];
+
+        // =========================================
+        // VIDEOS DEL NEGOCIO
+        // =========================================
+        this.videos = Array.isArray(payload.videos) ? payload.videos : [];
+
+        console.log("DATOS:", payload);        
 
         // Obtener ubicación del cliente.
         this.obtenerUbicacionCliente();
@@ -907,6 +1026,18 @@ export default {
       } finally {
         this.cargando = false;
       }
+    },
+
+    abrirGaleria(index, archivo) {
+      console.log('el archivo: ', archivo)
+      this.archivoSeleccionado = archivo
+      this.fotoActual = archivo.tipo === 'VIDEO' ? 0 : index
+      this.dialogGaleria = true
+    },
+
+    cerrarGaleria() {
+      this.dialogGaleria = false;
+      this.archivoSeleccionado = null;
     },
 
     abrirDetalleResena(resena) {
@@ -2548,5 +2679,174 @@ export default {
     max-height: 320px;
   }
 }
+
+/* =========================================
+   GALERÍA DEL NEGOCIO
+========================================= */
+
+.galeria-negocio {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.galeria-seccion {
+  width: 100%;
+}
+
+.galeria-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.galeria-titulo h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #123b46;
+  margin: 0;
+}
+
+/* FOTOS */
+
+.galeria-fotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.galeria-foto {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e9f3f2;
+}
+
+.foto-negocio {
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* VIDEOS */
+.galeria-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.galeria-video {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #102f38;
+  aspect-ratio: 9 / 16;
+}
+
+.galeria-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+}
+/* =========================
+   VISOR FULLSCREEN
+========================= */
+
+.visor-galeria {
+  display: flex;
+  flex-direction: column;
+
+  width: 100vw;
+  height: 100vh;
+
+  background: #000;
+}
+
+/* =========================
+   CABECERA VISOR
+========================= */
+
+.visor-header {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+
+  min-height: 56px;
+  height: 56px;
+
+  padding: 0 10px;
+
+  background: rgba(0, 0, 0, 0.9);
+
+  color: white;
+
+  z-index: 10;
+}
+
+.visor-header strong {
+  flex: 1;
+
+  overflow: hidden;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  font-size: 15px;
+}
+
+.visor-header span {
+  margin-right: 4px;
+
+  color: rgba(255, 255, 255, 0.75);
+
+  font-size: 12px;
+}
+
+/* =========================
+   CARRUSEL
+========================= */
+
+.visor-carousel {
+  flex: 1;
+
+  width: 100%;
+
+  background: #000;
+}
+
+.visor-carousel :deep(.v-window__container) {
+  height: 100% !important;
+}
+
+.visor-carousel :deep(.v-window-item) {
+  height: 100%;
+}
+
+/* =========================
+   FOTO GRANDE
+========================= */
+
+.foto-contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  background: #000;
+}
+
+.foto-grande {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
 
 </style>

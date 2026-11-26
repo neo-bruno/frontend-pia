@@ -83,7 +83,14 @@
           </div>
 
           <div class="profesion">
-            {{ nombreEspecialista || 'Profesional de belleza' }}
+            <v-icon size="18" color="primary">
+            mdi-phone
+            </v-icon>
+            {{ profesional.telefono }}
+          </div>
+
+          <div class="profesion">
+            <div>{{ nombreEspecialista || 'Profesional de belleza' }}</div>
           </div>
 
           <div class="rating">

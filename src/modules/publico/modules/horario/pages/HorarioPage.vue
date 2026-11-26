@@ -44,18 +44,17 @@
     </v-avatar>
 
     <div class="profesional-info">
-
       <div class="profesional-nombre text-capitalize">
-
         {{ datos.profesional.nombre  }}
-
+      </div>
+      <div class="sin-resenas">
+        <v-icon size="small" color="primary">mdi-phone</v-icon>
+        {{ datos.profesional.telefono }}
       </div>
 
-      <div class="profesional-tipo">
-
+      <!-- <div class="profesional-tipo" v-if="datos.profesional.total_resenas <= 0">
         Profesional de belleza
-
-      </div>
+      </div> -->
 
       <div class="profesional-rating">
         <template v-if="datos.profesional.total_resenas > 0">
@@ -71,10 +70,11 @@
             ({{ datos.profesional.total_resenas }} reseñas)
           </span>
         </template>
-
+        
         <span v-else class="sin-resenas">
-          Sin evaluaciones todavía
-        </span>
+          (Sin evaluaciones todavía)
+        </span>       
+        
       </div>
 
     </div>
@@ -1739,7 +1739,7 @@ export default {
 }
 
 .profesional-tipo {
-  margin-top: 3px;
+  margin-top: 0px;
   color: #587695;
   font-size: 12px;
 }
@@ -2427,7 +2427,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 6px;
+  margin-top: 0px;
   font-size: 12px;
 }
 
@@ -2440,7 +2440,7 @@ export default {
   color: #7b8798;
 }
 
-.sin-resenas {
+.sin-resenas {  
   color: #7b8798;
   font-size: 11px;
 }

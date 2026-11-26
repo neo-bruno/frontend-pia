@@ -46,10 +46,15 @@
 
       <div class="profesional-info">
 
-        <div class="profesional-nombre">
+        <div class="profesional-nombre text-capitalize">
           {{ reserva?.profesional?.nombre }}
+        </div>        
+        
+        <div class="profesional-tipo">
+          <v-icon color="primary">mdi-phone</v-icon>
+          {{ reserva?.profesional?.telefono }}
         </div>
-
+ 
         <div class="profesional-tipo">
           Profesional de belleza
         </div>
@@ -1388,8 +1393,8 @@ export default {
   box-shadow: 0 3px 12px rgba(10, 107, 108, .055);
 }
 .profesional-foto {
-  width: 70px;
-  height: 70px;
+  width: 80px;
+  height: 80px;
   flex: 0 0 70px;
   object-fit: cover;
   border-radius: 50%;
@@ -1778,7 +1783,7 @@ export default {
   .contenido-resumen { padding-right: 12px; padding-left: 12px; }
   .titulo-seccion { padding-right: 16px; padding-left: 16px; }
   .profesional-card { gap: 9px; padding: 10px; }
-  .profesional-foto { width: 62px; height: 62px; flex-basis: 62px; }
+  .profesional-foto { width: 80px; height: 80px; flex-basis: 80px; }
   .servicio-card { gap: 9px; }
   .servicio-foto { width: 64px; height: 70px; flex-basis: 64px; }
   .servicio-detalles { gap: 6px 9px; }

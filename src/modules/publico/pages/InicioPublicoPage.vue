@@ -145,7 +145,7 @@
     <div v-else>
       <v-infinite-scroll :key="claveScrollServicios" :items="serviciosDestacados" @load="cargarMasServicios" empty-text="Ya viste todos los servicios disponibles" color="#079ba9" side="end">
         <div class="servicios-grid">          
-          <TarjetaServicio v-for="servicio in serviciosDestacados" :key="`${servicio.servicio_id || servicio.id}-${servicio.negocio_id}`" :servicio="servicio" @click="abrirServicio(servicio)" @favorito="toggleFavoritoServicio"/>
+          <TarjetaServicio v-for="servicio in serviciosDestacados" :key="`${servicio.servicio_id || servicio.id}-${servicio.negocio_id}`" :id="`servicio-${servicio.servicio_id || servicio.id}`" :servicio="servicio" @click="abrirServicio(servicio)" @favorito="toggleFavoritoServicio"/>
         </div>
       </v-infinite-scroll>
     </div>
@@ -790,22 +790,50 @@ export default {
       });
     },
 
-    verServicioDescuento(servicio) {
-      if (!servicio?.servicio_id) return;
+    async verServicioDescuento(servicio) {
+      const servicioId = Number(
+        servicio?.servicio_id ?? servicio?.id
+      );
 
-      // Lleva al listado donde se encuentra la tarjeta del servicio.
-      this.$nextTick(() => {
-        const tarjeta = document.getElementById(
-          `servicio-${servicio.servicio_id}`,
-        );
+      if (!servicioId) return;
 
-        if (tarjeta) {
-          tarjeta.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
+      const buscarTarjeta = () =>
+        document.getElementById(`servicio-${servicioId}`);
+
+      // Primero buscamos entre las tarjetas que ya están cargadas.
+      let tarjeta = buscarTarjeta();
+
+      // Si no está, cargamos las siguientes páginas.
+      while (!tarjeta && this.hayMasServicios) {
+        const paginaAnterior = this.paginaServicios;
+
+        await new Promise((resolve) => {
+          this.cargarMasServicios({
+            done: () => resolve(),
           });
+        });
+
+        // Evitar un ciclo infinito si no se pudo avanzar.
+        if (this.paginaServicios === paginaAnterior) {
+          break;
         }
-      });
+
+        await this.$nextTick();
+
+        tarjeta = buscarTarjeta();
+      }
+
+      // Si encontramos la tarjeta, desplazamos la página hasta ella.
+      if (tarjeta) {
+        tarjeta.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      } else {
+        console.warn(
+          `No se encontró la tarjeta del servicio ${servicioId}`
+        );
+      }
     },
 
     async obtenerServicios() {
