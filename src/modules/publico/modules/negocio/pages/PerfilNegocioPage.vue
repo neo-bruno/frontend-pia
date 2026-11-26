@@ -516,9 +516,9 @@
 
         <v-carousel-item v-if="archivoSeleccionado?.tipo === 'VIDEO'">
 
-          <div class="foto-contenedor">
+          <div class="foto-contenedor" v-for="video in videos" :key="video.id">
             <video              
-              :src="getFileUrl(archivoSeleccionado.url)"
+              :src="getFileUrl(video.url)"
               controls
               autoplay
               playsinline
@@ -2748,6 +2748,13 @@ export default {
   object-fit: cover;
   display: block;
   border-radius: 12px;
+}
+
+.galeria-dialog-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
 }
 /* =========================
    VISOR FULLSCREEN

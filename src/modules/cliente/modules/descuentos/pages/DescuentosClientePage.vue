@@ -77,7 +77,7 @@
 
           <!-- IMAGEN -->
           <div class="descuento-imagen">
-            <img v-if="urlImagen(descuento)" :src="urlImagen(descuento)" :alt="descuento.servicio_nombre" @error="imagenError($event)" />
+            <img v-if="getFileUrl(descuento.imagen_url)" :src="getFileUrl(descuento.imagen_url)" :alt="descuento.servicio_nombre" @error="imagenError($event)" />
 
             <div v-else class="imagen-placeholder">
               <v-icon size="42">mdi-content-cut</v-icon>
@@ -192,7 +192,7 @@
 
         <!-- IMAGEN PRINCIPAL -->
         <div class="detalle-imagen">
-          <img v-if="urlImagen(descuentoSeleccionado)" :src="urlImagen(descuentoSeleccionado)" :alt="descuentoSeleccionado.servicio_nombre" @error="imagenError($event)" />
+          <img v-if="getFileUrl(descuentoSeleccionado.imagen_url)" :src="getFileUrl(descuentoSeleccionado.imagen_url)" :alt="descuentoSeleccionado.servicio_nombre" @error="imagenError($event)" />
 
           <div v-else class="detalle-placeholder">
             <v-icon size="65">mdi-content-cut</v-icon>
@@ -223,8 +223,8 @@
               <!-- FOTO -->
               <div class="profesional-foto-wrapper">
                 <img
-                  v-if="urlFotoProfesional(descuentoSeleccionado)"
-                  :src="urlFotoProfesional(descuentoSeleccionado)"
+                  v-if="getFileUrl(descuentoSeleccionado.profesional_foto)"
+                  :src="getFileUrl(descuentoSeleccionado.profesional_foto)"
                   :alt="descuentoSeleccionado.profesional_nombre"
                   class="profesional-avatar"
                   @error="imagenError($event)"
@@ -403,6 +403,7 @@
 </template>
 
 <script>
+import { getFileUrl } from "@/utils/ayuda";
 import {
   getMisDescuentos
 } from "../services/descuentoCliente.api";
@@ -443,18 +444,8 @@ export default {
   },
 
   methods: {
-    urlFotoProfesional(descuento) {
-      const url = descuento?.profesional_foto;
+    getFileUrl,
 
-      if (!url) return "";
-
-      if (/^https?:\/\//i.test(url)) {
-        return url;
-      }
-
-      return `http://localhost:3000${url.startsWith("/") ? "" : "/"}${url}`;
-    },
-    
     async cargarDescuentos() {
       this.cargando = true;
       this.error = "";
@@ -601,19 +592,7 @@ export default {
       if (partes.length !== 3) return valor;
 
       return `${partes[2]}/${partes[1]}/${partes[0]}`;
-    },
-
-    urlImagen(descuento) {
-      const url = descuento?.imagen_url;
-
-      if (!url) return "";
-
-      if (/^https?:\/\//i.test(url)) {
-        return url;
-      }
-
-      return `http://localhost:3000${url.startsWith("/")?"" : "/"}${url}`;
-    },
+    },    
 
     imagenError(event) {
       event.target.style.display = "none";
