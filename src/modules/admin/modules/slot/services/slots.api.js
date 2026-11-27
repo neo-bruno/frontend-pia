@@ -7,3 +7,9 @@ export function getSlots(){
 export function saveSlot(data){   
   return http().post('/slot', data)
 }
+
+export function restablecerSlots(diaSemana) {
+  return http().post('/slot/restablecer', {
+    dia_semana: diaSemana
+  })
+}

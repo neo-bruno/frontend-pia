@@ -1040,99 +1040,49 @@ export default {
     // ==============================================
 
     seleccionarSlot(slot) {
-
-      console.log('🕐 SLOT SELECCIONADO:', slot)
-
       // No permitir seleccionar horarios ocupados
-
       if (slot.estado !== 'DISPONIBLE') {
-
         return
-
       }
-
       // Si el horario no tiene suficiente continuidad
-
       // para el servicio actualmente evaluado
-
       if (slot.seleccionable === false) {
-
         this.slotSeleccionado = null
-
         this.slotsSeleccionados = []
-
         this.mostrarMensajeHorarioNoDisponible(slot)
-
         return
-
       }
 
       // --------------------------------------------------
-
       // GUARDAMOS EL HORARIO INICIAL
-
       // --------------------------------------------------
-
       this.slotSeleccionado = slot
-
       const ids = (slot.slots_reserva || [slot.slot_id]).map(Number)
-
       this.slotsSeleccionados = this.datos.horarios.filter(
-
         horario => ids.includes(Number(horario.slot_id))
-
       )
-
-      console.log('📌 HORARIO INICIAL:', this.slotSeleccionado)
-
-      console.log('📌 SLOTS SELECCIONADOS:', this.slotsSeleccionados)
-
+      
       // --------------------------------------------------
-
       // SI YA EXISTÍA UN SERVICIO
-
       // DEBEMOS VOLVER A CONFIRMARLO
-
       // --------------------------------------------------
-
       if (this.servicioSeleccionado) {
-
-        console.log(
-
-          '🔄 CAMBIÓ EL HORARIO → DEBE VOLVER A CONFIRMAR SERVICIO', this.servicioSeleccionado
-
-        )
-
         // Quitamos temporalmente el servicio
-
         this.servicioId = null
-
         this.servicioSeleccionado = null
-
         this.servicioSeleccionadoActual = null
-
         // Abrimos nuevamente la lista de servicios
-
         this.dialogoServicio = true
-
         return
-
       }else{
         this.dialogoServicio = true
       }
 
       // --------------------------------------------------
-
       // SI TODAVÍA NO HAY SERVICIO
-
       // EL USUARIO PODRÁ CONTINUAR
-
       // Y ELEGIR EL SERVICIO DESPUÉS
-
-      // --------------------------------------------------
-
-      console.log('✅ HORARIO SELECCIONADO SIN SERVICIO')
-
+      // --------------------------------------------------      
     },
 
     // ==============================================
@@ -1150,82 +1100,45 @@ export default {
       }
 
       // --------------------------------------------------
-
       // TODAVÍA NO HAY SERVICIO
-
       // --------------------------------------------------
-
-      if (!this.servicioId) {
-
-        console.log('💇 TODAVÍA NO HAY SERVICIO → MOSTRAR SERVICIOS')
-
+      if (!this.servicioId) {        
         this.dialogoServicio = true
-
         return
-
       }
 
       // --------------------------------------------------
-
       // YA TENEMOS SERVICIO + HORARIO VALIDADO
-
       // --------------------------------------------------
 
       const reserva = {
-
         profesional_id: this.profesionalId,
-
         servicio_id: this.servicioId,
-
         fecha: this.fechaSeleccionada,
-
         slot_id: this.slotSeleccionado.slot_id,
-
         hora_inicio: this.slotSeleccionado.hora_inicio,
-
         hora_fin: this.slotSeleccionado.hora_fin_servicio,
-
         slots_requeridos: this.slotSeleccionado.slots_requeridos,
-
         slots_reserva: this.slotSeleccionado.slots_reserva
-
       }
-
-      console.log('📋 DATOS PARA CREAR RESERVA:', reserva)
-
+      
       this.reservaPendiente = reserva
 
       // --------------------------------------------------
-
       // VERIFICAR CLIENTE
-
       // --------------------------------------------------
-
       const tokenCliente = localStorage.getItem('cliente_token')
 
-      console.log('🔐 TOKEN CLIENTE:', tokenCliente?'EXISTE' : 'NO EXISTE')
-
       if (tokenCliente) {
-
         this.reservaPendiente.cliente_id = this.clienteActual.id
-
-        console.log('✅ CLIENTE YA AUTENTICADO → CONTINUAR')
-
         this.continuarConReserva()
-
         return
-
       }
 
-      console.log('🔓 CLIENTE NO AUTENTICADO → MOSTRAR LOGIN')
-
       this.dialogoLoginCliente = true
-
     },
 
     async clienteAutenticado(datosCliente) {
-      console.log('👤 CLIENTE AUTENTICADO:', datosCliente);
-
       if (!datosCliente?.token) return;
 
       this.clienteActual = datosCliente;
@@ -1237,7 +1150,6 @@ export default {
 
       if (this.favoritoPendiente) {
         this.favoritoPendiente = false;
-
         await this.actualizarFavorito();
       }
 
@@ -1247,11 +1159,7 @@ export default {
 
       if (this.reservaPendiente) {
         this.reservaPendiente.cliente_id = datosCliente.id;
-
-        console.log(
-          '✅ CLIENTE AUTENTICADO → CONTINUAR RESERVA'
-        );
-
+        
         await this.continuarConReserva();
       }
     },
@@ -1263,253 +1171,125 @@ export default {
     async continuarConReserva() {
 
       if (!this.reservaPendiente) {
-
         console.warn('⚠️ No existe reserva pendiente')
-
         return
 
       }
-
-      console.log('➡️ CONTINUANDO CON RESERVA:', this.reservaPendiente)
-
       const reserva = this.reservaPendiente
 
       // ============================================
-
       // ¿TIENE SERVICIO?
-
       // ============================================
-
       if (!reserva.servicio_id) {
-
         console.warn('⚠️ LA RESERVA NO TIENE SERVICIO')
-
         // Mostrar diálogo de servicios
-
         this.dialogoServicio = true
-
         return
-
       }
 
       // ============================================
-
       // YA TIENE SERVICIO
-
       // ============================================
-
-      console.log('✅ LA RESERVA YA TIENE SERVICIO:', reserva.servicio_id)
-
-      // Aquí posteriormente iremos al resumen
-
-      console.log('la resera: ', reserva)
-
       this.irAResumenReserva()
-
     },
 
     // ==============================================
-
     // SELECCIONAR SERVICIO
-
     // ==============================================
-
     async seleccionarServicio(servicio) {
-
       if (!servicio) {
-
         return
-
       }
-
-      console.log('💇 SERVICIO SELECCIONADO TEMPORALMENTE:', servicio)
-
+      
       // --------------------------------------------------
-
       // DEBE EXISTIR UN HORARIO INICIAL
-
       // --------------------------------------------------
-
       if (!this.slotSeleccionado) {
-
         this.$swal({
-
           icon: 'info',
-
           title: 'Selecciona un horario',
-
           text: 'Primero debes seleccionar el horario para este servicio.',
-
           confirmButtonText: 'Entendido'
-
         })
-
         return
-
       }
 
       // --------------------------------------------------
-
       // GUARDAMOS EL ID DEL SLOT INICIAL
-
       // --------------------------------------------------
-
       const slotInicialId = Number(
-
         this.slotSeleccionado.slot_id
-
       )
-
-      console.log(
-
-        '🎯 SLOT INICIAL:',
-
-        slotInicialId
-
-      )
-
       this.overlay = true
-
       try {
-
         // --------------------------------------------------
-
         // NO GUARDAMOS TODAVÍA EL SERVICIO
-
         //
-
         // Primero comprobamos si cabe en ese horario
-
         // --------------------------------------------------
-
         const res = await getAvailableSchedule(
-
           this.profesionalId,
-
           Number(servicio.id),
-
           this.fechaSeleccionada
-
         )
 
         if (!res.data?.ok) {
-
           throw new Error(
-
             'No se pudieron recalcular los horarios.'
-
           )
-
         }
 
         const nuevosDatos = res.data.data
 
-        console.log(
-
-          '📋 HORARIOS RECALCULADOS:',
-
-          nuevosDatos
-
-        )
-
         // --------------------------------------------------
-
         // BUSCAMOS EL MISMO SLOT QUE HABÍA ELEGIDO
-
         // --------------------------------------------------
-
         const horarioRecalculado =
-
-          nuevosDatos?.horarios?.find(
-
-            horario =>
-
+          nuevosDatos?.horarios?.find(horario =>
             Number(horario.slot_id) === slotInicialId
-
           )
 
-        console.log(
-
-          '🔎 HORARIO RECALCULADO:',
-
-          horarioRecalculado
-
-        )
-
         // --------------------------------------------------
-
         // EL SERVICIO NO CABE EN ESE HORARIO
-
         // --------------------------------------------------
 
         if (!horarioRecalculado || horarioRecalculado.seleccionable !== true) {
-
-          console.log('❌ EL SERVICIO NO CABE EN EL HORARIO')
-
+          
           // NO GUARDAMOS EL SERVICIO
-
           this.servicioId = null
-
           this.servicioSeleccionado = null
-
           this.servicioSeleccionadoActual = null
 
           // Mantenemos el horario inicial
-
           // pero quitamos cualquier selección múltiple
 
           this.slotsSeleccionados = []
-
           this.$swal({
-
             icon: 'info',
-
             title: 'Horario no disponible',
-
             text: `El horario de las ${this.formatearHora(
-
             this.slotSeleccionado.hora_inicio
-
           )} no tiene suficiente tiempo para realizar el servicio de ${servicio.nombre}.`,
-
             confirmButtonText: 'Elegir otro servicio'
-
           })
 
           // Volvemos a mostrar los servicios
 
           this.$nextTick(() => {
-
             this.dialogoServicio = true
-
           })
-
           return
-
         }
 
         // --------------------------------------------------
-
         // EL SERVICIO SÍ CABE
-
         // --------------------------------------------------
-
-        console.log(
-
-          '✅ EL SERVICIO CABE EN EL HORARIO'
-
-        )
-
-        // Ahora sí actualizamos los horarios
-
+        
         this.datos = nuevosDatos
 
         // --------------------------------------------------
-
         // AHORA SÍ GUARDAMOS EL SERVICIO
-
         // --------------------------------------------------
-
         this.servicioId = Number(servicio.id)
 
         this.servicioSeleccionado = servicio
@@ -1539,19 +1319,12 @@ export default {
           ids.includes(Number(horario.slot_id))
 
         )
-
-        console.log('🎨 SLOTS QUE OCUPARÁ LA RESERVA:', this.slotsSeleccionados)
-
+        
         // --------------------------------------------------
-
         // CERRAMOS EL DIÁLOGO
-
         // --------------------------------------------------
 
-        this.dialogoServicio = false
-
-        console.log('🎉 SERVICIO CONFIRMADO:', this.servicioSeleccionado)
-
+        this.dialogoServicio = false        
         this.continuarReserva()
 
       } catch (error) {
@@ -1643,35 +1416,20 @@ export default {
   },
 
   mounted() {
-
     this.reservaStore = useReservaStore()
-
     this.generarDias()
-
     this.obtenerHorariosDisponibles()
-
     const clienteGuardado = localStorage.getItem('cliente')
 
     if (clienteGuardado) {
-
       try {
-
         this.clienteActual = JSON.parse(clienteGuardado)
-
-        console.log('👤 CLIENTE ACTUAL:', this.clienteActual)
-
       } catch (error) {
-
         console.error('❌ Error leyendo cliente:', error)
-
         localStorage.removeItem('cliente')
-
       }
-
     }
-
   },
-
 }
 </script>
 

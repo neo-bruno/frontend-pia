@@ -71,7 +71,7 @@
 
         <div class="dato">
           <span>Hora</span>
-          <strong>{{ pago.hora || "--:--" }}</strong>
+          <strong>{{ formatoHora(pago.hora) || "--:--" }}</strong>
         </div>
 
         <div class="dato">

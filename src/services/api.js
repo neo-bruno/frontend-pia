@@ -3,142 +3,142 @@ import { url } from "@/utils/config";
 import router from "@/router";
 
 function crearInstancia(extraHeaders = {}) {
-  const instance = axios.create({
-    baseURL: url,
-    headers: { ...extraHeaders },
-  });
+	const instance = axios.create({
+		baseURL: url,
+		headers: { ...extraHeaders },
+	});
 
-  // ============================================================
-  // DETERMINAR SI LA PETICIÓN ES DEL CLIENTE
-  // ============================================================
+	// ============================================================
+	// DETERMINAR SI LA PETICIÓN ES DEL CLIENTE
+	// ============================================================
 
-  function esPeticionCliente(config) {
-    const headers = config?.headers;
+	function esPeticionCliente(config) {
+		const headers = config?.headers;
 
-    if (!headers) return false;
+		if (!headers) return false;
 
-    // AxiosHeaders
-    if (typeof headers.get === "function") {
-      const tokenCliente =
-        headers.get("x-cliente-token") || headers.get("X-Cliente-Token");
+		// AxiosHeaders
+		if (typeof headers.get === "function") {
+			const tokenCliente =
+				headers.get("x-cliente-token") || headers.get("X-Cliente-Token");
 
-      if (tokenCliente) {
-        return true;
-      }
-    }
+			if (tokenCliente) {
+				return true;
+			}
+		}
 
-    // Objeto normal
-    return !!(headers["x-cliente-token"] || headers["X-Cliente-Token"]);
-  }
+		// Objeto normal
+		return !!(headers["x-cliente-token"] || headers["X-Cliente-Token"]);
+	}
 
-  // ============================================================
-  // REQUEST
-  // ============================================================
+	// ============================================================
+	// REQUEST
+	// ============================================================
 
-  instance.interceptors.request.use((config) => {
-    const tokenUsuario = localStorage.getItem("token");
-    const tokenCliente = localStorage.getItem("cliente_token");
+	instance.interceptors.request.use((config) => {
+		const tokenUsuario = localStorage.getItem("token");
+		const tokenCliente = localStorage.getItem("cliente_token");
 
-    const peticionCliente = esPeticionCliente(config);
+		const peticionCliente = esPeticionCliente(config);
 
-    // ============================================================
-    // PETICIÓN DEL CLIENTE
-    // ============================================================
+		// ============================================================
+		// PETICIÓN DEL CLIENTE
+		// ============================================================
 
-    if (peticionCliente) {
-      console.log("👤 API CLIENTE: x-cliente-token presente");
+		if (peticionCliente) {
+			// console.log("👤 API CLIENTE: x-cliente-token presente");
 
-      return config;
-    }
+			return config;
+		}
 
-    // ============================================================
-    // PETICIÓN ADMIN
-    // ============================================================
+		// ============================================================
+		// PETICIÓN ADMIN
+		// ============================================================
 
-    const tieneAuthorization =
-      typeof config.headers?.get === "function"
-        ? !!(
-            config.headers.get("Authorization") ||
-            config.headers.get("authorization")
-          )
-        : !!(config.headers?.Authorization || config.headers?.authorization);
+		const tieneAuthorization =
+			typeof config.headers?.get === "function"
+				? !!(
+						config.headers.get("Authorization") ||
+						config.headers.get("authorization")
+					)
+				: !!(config.headers?.Authorization || config.headers?.authorization);
 
-    if (!tieneAuthorization && tokenUsuario) {
-      config.headers.Authorization = `Bearer ${tokenUsuario}`;
+		if (!tieneAuthorization && tokenUsuario) {
+			config.headers.Authorization = `Bearer ${tokenUsuario}`;
 
-      console.log("🔐 API AUTH:", `Bearer ${tokenUsuario.substring(0, 25)}...`);
-    } else if (!tieneAuthorization) {
-      console.log("🔐 API AUTH: SIN Authorization");
-    }
+			// console.log("🔐 API AUTH:", `Bearer ${tokenUsuario.substring(0, 25)}...`);
+		} else if (!tieneAuthorization) {
+			console.log("🔐 API AUTH: SIN Authorization");
+		}
 
-    return config;
-  });
+		return config;
+	});
 
-  // ============================================================
-  // RESPONSE
-  // ============================================================
+	// ============================================================
+	// RESPONSE
+	// ============================================================
 
-  instance.interceptors.response.use(
-    (res) => res,
+	instance.interceptors.response.use(
+		(res) => res,
 
-    (err) => {
-      const status = err.response?.status;
-      const config = err.config || {};
+		(err) => {
+			const status = err.response?.status;
+			const config = err.config || {};
 
-      const peticionCliente = esPeticionCliente(config);
+			const peticionCliente = esPeticionCliente(config);
 
-      const message =
-        err.response?.data?.message ||
-        err.response?.data?.mensaje ||
-        "Error en el servidor";
+			const message =
+				err.response?.data?.message ||
+				err.response?.data?.mensaje ||
+				"Error en el servidor";
 
-      // ============================================================
-      // 401 DEL CLIENTE
-      // ============================================================
+			// ============================================================
+			// 401 DEL CLIENTE
+			// ============================================================
 
-      if (status === 401 && peticionCliente) {
-        console.warn("⚠️ 401 CLIENTE:", message);
+			if (status === 401 && peticionCliente) {
+				console.warn("⚠️ 401 CLIENTE:", message);
 
-        // IMPORTANTE:
-        // NO borrar token ADMIN
-        // NO borrar token CLIENTE
-        // NO redireccionar
-        return Promise.reject({
-          ...err,
-          friendlyMessage: message,
-        });
-      }
+				// IMPORTANTE:
+				// NO borrar token ADMIN
+				// NO borrar token CLIENTE
+				// NO redireccionar
+				return Promise.reject({
+					...err,
+					friendlyMessage: message,
+				});
+			}
 
-      // ============================================================
-      // 401 ADMIN
-      // ============================================================
+			// ============================================================
+			// 401 ADMIN
+			// ============================================================
 
-      if (status === 401 && !peticionCliente) {
-        console.warn("⚠️ 401 ADMIN:", message);
+			if (status === 401 && !peticionCliente) {
+				console.warn("⚠️ 401 ADMIN:", message);
 
-        // Solo cerrar sesión administrativa
-        // si realmente estamos dentro del área admin.
-        const rutaActual = router.currentRoute.value?.path || "";
+				// Solo cerrar sesión administrativa
+				// si realmente estamos dentro del área admin.
+				const rutaActual = router.currentRoute.value?.path || "";
 
-        const estaEnAdmin =
-          rutaActual === "/admin" || rutaActual.startsWith("/admin/");
+				const estaEnAdmin =
+					rutaActual === "/admin" || rutaActual.startsWith("/admin/");
 
-        if (estaEnAdmin) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
+				if (estaEnAdmin) {
+					localStorage.removeItem("token");
+					localStorage.removeItem("user");
 
-          router.push("/");
-        }
-      }
+					router.push("/");
+				}
+			}
 
-      return Promise.reject({
-        ...err,
-        friendlyMessage: message,
-      });
-    },
-  );
+			return Promise.reject({
+				...err,
+				friendlyMessage: message,
+			});
+		},
+	);
 
-  return instance;
+	return instance;
 }
 
 // ============================================================
@@ -146,7 +146,7 @@ function crearInstancia(extraHeaders = {}) {
 // ============================================================
 
 export function http() {
-  return crearInstancia();
+	return crearInstancia();
 }
 
 // ============================================================
@@ -154,5 +154,5 @@ export function http() {
 // ============================================================
 
 export function httpFiles() {
-  return crearInstancia();
+	return crearInstancia();
 }

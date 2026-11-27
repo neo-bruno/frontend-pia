@@ -378,12 +378,12 @@
 
     <!-- ACCIONES -->
     <div class="reservation-actions">
-      <button v-if="puedeReprogramar" type="button" class="action-button reschedule-button" @click="reprogramar">
+      <button type="button" class="action-button reschedule-button" :disabled="!puedeReprogramar" @click="reprogramar">
         <v-icon size="20">mdi-calendar-edit-outline</v-icon>
         <span>Reprogramar</span>
       </button>
 
-      <button v-if="puedeCancelar" type="button" class="action-button cancel-button" @click="cancelar">
+      <button type="button" class="action-button cancel-button" :disabled="!puedeCancelar" @click="cancelar">
         <v-icon size="20">mdi-trash-can-outline</v-icon>
         <span>Cancelar</span>
       </button>
@@ -467,35 +467,59 @@ export default {
     puedeCancelar() {
       if (!this.reserva) return false;
 
-      const estado = String(
-        this.reserva.estado || ""
-      ).toUpperCase();
+      const estado = String(this.reserva.estado || "").toUpperCase();
 
-      return ![
+      const estadosNoPermitidos = [
         "CANCELADA",
         "CANCELADO",
         "FINALIZADA",
         "COMPLETADA",
         "NO_ASISTIO",
         "NO ASISTIO",
-      ].includes(estado);
+      ];
+
+      if (estadosNoPermitidos.includes(estado)) return false;
+
+      const condiciones = this.reserva.condicionesServicio || [];
+
+      // Si no hay condiciones, se permite cancelar.
+      if (!condiciones.length) return true;
+
+      // Si alguna condición prohíbe cancelar, se bloquea.
+      return condiciones.every((condicion) => {
+        const valor = condicion.permite_cancelar;
+
+        return valor === true || valor === "true" || valor === 1 || valor === "1";
+      });
     },
 
     puedeReprogramar() {
       if (!this.reserva) return false;
 
-      const estado = String(
-        this.reserva.estado || ""
-      ).toUpperCase();
+      const estado = String(this.reserva.estado || "").toUpperCase();
 
-      return ![
+      const estadosNoPermitidos = [
         "CANCELADA",
         "CANCELADO",
         "FINALIZADA",
         "COMPLETADA",
         "NO_ASISTIO",
         "NO ASISTIO",
-      ].includes(estado);
+      ];
+
+      if (estadosNoPermitidos.includes(estado)) return false;
+
+      const condiciones = this.reserva.condicionesServicio || [];
+
+      // Si no hay condiciones, se permite reprogramar.
+      if (!condiciones.length) return true;
+
+      // Si alguna condición prohíbe reprogramar, se bloquea.
+      return condiciones.every((condicion) => {
+        const valor = condicion.permite_reprogramar;
+
+        return valor === true || valor === "true" || valor === 1 || valor === "1";
+      });
     },
   },
 
@@ -1856,5 +1880,9 @@ export default {
   color: #173762;
   font-weight: 700;
 }
-
+.action-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
 </style>

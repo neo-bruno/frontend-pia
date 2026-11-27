@@ -5,6 +5,16 @@ const SOCKET_URL = import.meta.env.VITE_SERVER_URL;
 let socket = null;
 let tipoConexionActual = null;
 
+const sonidoNotificacion = new Audio("/sound/pia.mp3");
+
+function reproducirSonidoNotificacion() {
+	sonidoNotificacion.currentTime = 0;
+
+	sonidoNotificacion.play().catch((error) => {
+		console.warn("No se pudo reproducir el sonido:", error);
+	});
+}
+
 export function conectarSocket(tipo = "PROFESIONAL") {
 	const esCliente = tipo === "CLIENTE";
 
@@ -34,6 +44,11 @@ export function conectarSocket(tipo = "PROFESIONAL") {
 				token,
 			},
 			autoConnect: false,
+		});
+
+		socket.on("nueva_notificacion", (datos) => {
+			console.log("🔔 Notificación recibida para reproducir sonido:", datos);
+			reproducirSonidoNotificacion();
 		});
 
 		socket.on("connect", () => {

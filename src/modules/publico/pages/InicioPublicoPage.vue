@@ -1276,23 +1276,7 @@ export default {
                 Number(negocio.id)
               ),
             }))
-          : [];
-        console.log("FILTROS DE NEGOCIOS:", {
-  departamento: this.departamentoSeleccionado,
-  municipio: this.municipioFiltro,
-});
-
-console.log("NEGOCIOS RECIBIDOS:", lista.length);
-
-console.table(
-  lista.map((n) => ({
-    nombre: n.nombre,
-    departamento: n.departamento,
-    municipio: n.municipio,
-    latitud: n.latitud,
-    longitud: n.longitud,
-  }))
-);
+          : [];        
       } catch (error) {
         console.error("Error al cargar negocios públicos:", error);
 
@@ -2112,8 +2096,7 @@ console.table(
       }
     },
 
-    abrirServicio(servicio) {
-      console.log('ABRIR SERVICIO: ', servicio)
+    abrirServicio(servicio) {      
       if (!servicio) return;
       const servicioId = Number(servicio?.servicio_id?? servicio?.id);
 
@@ -2128,21 +2111,6 @@ console.table(
           servicioId
         },
       });
-      // const slug = servicio.profesional?.slug || servicio.profesional_slug || servicio.slug_profesional;
-
-      // if (slug) {
-      //   this.$router.push({
-      //     name: "perfil-profesional",
-      //     params: { slug },
-      //   }).catch((error) => {
-      //     console.error("Error al abrir el perfil del profesional:", error);
-      //   });
-      // } else {
-      //   console.warn(
-      //     "No se encontró el slug del profesional asociado al servicio:",
-      //     servicio
-      //   );
-      // }
     },
 
     verTodosNegocios() {

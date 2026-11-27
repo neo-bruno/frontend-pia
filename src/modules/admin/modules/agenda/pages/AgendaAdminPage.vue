@@ -1071,6 +1071,7 @@ export default {
 
     async seleccionarEstadoReserva(estado) {
       try {
+        console.log('estado: ', estado)
         this.overlay = true;
 
         if (!this.reservaSeleccionada?.id) {
@@ -1082,11 +1083,7 @@ export default {
           return;
         }
 
-        const res = await cambiarEstadoReserva(
-          this.reservaSeleccionada.id, {
-            estado
-          }
-        );
+        const res = await cambiarEstadoReserva(this.reservaSeleccionada.id, { estado });
 
         if (res.status === 201 || res.status === 200) {
           this.sheetEstadoReserva = false;

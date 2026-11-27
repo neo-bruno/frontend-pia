@@ -141,18 +141,11 @@
     <!-- ==========================================
            CAMBIAR ESTADO
       =========================================== -->
-
-    <div class="sheet-footer">
-
-      <v-btn block height="56" class="btn-cambiar-estado" @click="cambiarEstado">
-        <v-icon class="mr-2">
-          mdi-swap-horizontal
-        </v-icon>
-
-        Cambiar estado
-      </v-btn>
-
-    </div>
+    
+    <v-btn block height="56" class="btn-cambiar-estado" :disabled="reserva?.comprobante_estado === 'ACEPTADO'" @click="cambiarEstado">
+      <v-icon class="mr-2">mdi-swap-horizontal</v-icon>
+      {{ reserva?.comprobante_estado === "ACEPTADO" ? "Comprobante confirmado" : "Cambiar estado" }}
+    </v-btn>
 
   </v-card>
 

@@ -2,7 +2,7 @@
 <main class="perfil-servicio">
   <!-- GALERÍA PRINCIPAL -->
   <section class="hero-gallery">
-    <v-img :src="imagenPrincipal" class="hero-image" cover :alt="nombreServicio" @click="abrirGaleria">
+    <v-img :src="imagenPrincipal" class="hero-image" cover alt="nombreServicio" @click="abrirGaleria" @touchstart.passive="iniciarDeslizamiento" @touchend.passive="finalizarDeslizamiento">
       <template #placeholder>
         <div class="hero-placeholder">
           <v-progress-circular indeterminate color="#079b98" size="36" />
@@ -329,26 +329,19 @@
   <!-- VISOR DE FOTOGRAFÍAS -->
   <v-dialog v-model="dialogGaleria" fullscreen transition="dialog-bottom-transition">
     <v-card class="gallery-dialog">
-      <v-toolbar color="#102653" dark>
-        <v-btn icon="mdi-close" aria-label="Cerrar galería" @click="dialogGaleria = false" />
-
-        <v-toolbar-title>
-          Galería de fotos
-        </v-toolbar-title>
-
-        <v-spacer />
-
+      <v-toolbar class="gallery-toolbar">
         <span class="gallery-position">
           {{ indiceImagen + 1 }}/{{ imagenes.length }}
         </span>
+
+        <v-toolbar-title class="gallery-title">
+          Galería de fotos
+        </v-toolbar-title>
+
+        <v-btn icon="mdi-close" aria-label="Cerrar galería" @click="dialogGaleria = false"/>
       </v-toolbar>
-
-      <div class="gallery-viewer">
-        <v-btn v-if="imagenes.length > 1" icon="mdi-chevron-left" class="gallery-arrow previous" aria-label="Fotografía anterior" @click="imagenAnterior" />
-
-        <v-img v-if="imagenes.length" :src="imagenes[indiceImagen]" class="gallery-large-image" contain />
-
-        <v-btn v-if="imagenes.length > 1" icon="mdi-chevron-right" class="gallery-arrow next" aria-label="Fotografía siguiente" @click="imagenSiguiente" />
+      <div class="gallery-viewer" @touchstart.passive="iniciarDeslizamiento" @touchend.passive="finalizarDeslizamiento">
+        <v-img v-if="imagenes.length" :key="indiceImagen" :src="imagenes[indiceImagen]" class="gallery-large-image" contain/>
       </div>
     </v-card>
   </v-dialog>
@@ -385,6 +378,7 @@ export default {
 
       dialogGaleria: false,
       indiceImagen: 0,
+      inicioDeslizamientoX: 0,
 
       tabs: [{
           label: 'Información',
@@ -856,6 +850,28 @@ export default {
   methods: {
     getFileUrl,
 
+    iniciarDeslizamiento(evento) {
+      this.inicioDeslizamientoX = evento.changedTouches[0].clientX;
+    },
+
+    finalizarDeslizamiento(evento) {
+      if (!this.imagenes.length) return;
+
+      const finalX = evento.changedTouches[0].clientX;
+      const diferencia = finalX - this.inicioDeslizamientoX;
+      const umbral = 50;
+
+      if (Math.abs(diferencia) < umbral) return;
+
+      if (diferencia < 0) {
+        // Deslizó hacia la izquierda: siguiente foto
+        this.imagenSiguiente();
+      } else {
+        // Deslizó hacia la derecha: foto anterior
+        this.imagenAnterior();
+      }
+    },
+
     async cargarDatosNegocio() {
       const slug = this.datosNegocio?.slug;
 
@@ -868,12 +884,8 @@ export default {
         if (body.ok === false) {
           throw new Error(body.mensaje || 'No se pudo obtener el negocio');
         }
-
         const resultado = body.datos ?? body.data ?? body;
-
         this.negocioPublico = resultado;
-
-        console.log('NEGOCIO COMPLETO:', this.negocioPublico);
 
         this.calcularDistanciaNegocio();
       } catch (error) {
@@ -1756,12 +1768,26 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #0b1424;
+  background: #000;
+}
+
+.gallery-toolbar {
+  flex: 0 0 auto;
+  background: #000 !important;
+  color: #fff !important;
 }
 
 .gallery-position {
-  padding-right: 12px;
-  font-size: 12px;
+  flex: 0 0 auto;
+  padding-left: 16px;
+  font-size: 13px;
+  color: #fff;
+}
+
+.gallery-title {
+  text-align: center;
+  font-size: 16px;
+  color: #fff;
 }
 
 .gallery-viewer {
@@ -1771,7 +1797,9 @@ export default {
   align-items: center;
   justify-content: center;
   min-height: 0;
-  background: #0b1424;
+  overflow: hidden;
+  background: #000;
+  touch-action: pan-y;
 }
 
 .gallery-large-image {

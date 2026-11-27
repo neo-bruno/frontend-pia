@@ -262,6 +262,7 @@
 <script>
 import {
   getSlots,
+  restablecerSlots,
   saveSlot
 } from '../../slot/services/slots.api';
 
@@ -366,6 +367,7 @@ export default {
               }
             });
           });
+          this.datosOriginales = JSON.parse(JSON.stringify(this.dias));
         }
       } catch (error) {
         console.log(error)
@@ -506,13 +508,74 @@ export default {
     // =====================================================
     // RESTABLECER
     // =====================================================
+    async restablecerHorarios() {
+      if (!this.diaActual) return;
 
-    restablecerHorarios() {
-      if (!this.datosOriginales) {
-        return;
+      const diaId = this.diaSeleccionado;
+      const horariosActuales = this.diaActual.horarios;
+
+      try {
+        this.overlay = true;
+
+        const res = await restablecerSlots(diaId);
+        const horariosNegocio = res.data.data || [];
+
+        // Conservamos la duración configurada para el profesional.
+        const horariosRestablecidos = horariosNegocio.map(horarioNegocio => {
+          const horarioProfesional = horariosActuales.find(
+            horario => Number(horario.horario_id) === Number(horarioNegocio.horario_id)
+          );
+
+          const mismoTurno = horariosActuales.find(
+            horario => Number(horario.turno) === Number(horarioNegocio.turno)
+          );
+
+          const duracion =
+            Number(horarioProfesional?.duracion) ||
+            Number(mismoTurno?.duracion);
+
+          if (!duracion) {
+            throw new Error(
+              `No se encontró una duración configurada para el turno ${horarioNegocio.turno}.`
+            );
+          }          
+
+          return {
+            horario_profesional_id: horarioProfesional?.horario_profesional_id ?? null,            
+            horario_id: Number(horarioNegocio.horario_id),
+            turno: Number(horarioNegocio.turno),
+            hora_inicio: horarioNegocio.hora_inicio,
+            hora_fin: horarioNegocio.hora_fin,
+            duracion,
+            slots: horarioProfesional?.slots
+              ? [...horarioProfesional.slots]
+              : []
+          };
+        });
+
+        // Reemplazamos únicamente el día seleccionado.
+        const dia = this.dias.find(item => item.id === diaId);
+
+        if (dia) {
+          dia.horarios = horariosRestablecidos;
+
+          dia.horarios.forEach(horario => {
+            this.generarSlotsLocal(horario);
+          });
+        }
+      } catch (error) {
+        this.$piaAlert.error(
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "No se pudieron restablecer los horarios.",
+          {
+            title: "Error al restablecer horarios"
+          }
+        );
+      } finally {
+        this.overlay = false;
       }
-
-      this.dias = JSON.parse(JSON.stringify(this.datosOriginales));
     },
 
     // =====================================================

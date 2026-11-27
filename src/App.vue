@@ -1,8 +1,7 @@
-<template>
- <v-app>
+<template>  
+ <v-app>  
     <RouterView />
   </v-app>
-
 <PiaAlert />
 </template>
 
@@ -14,7 +13,8 @@ export default {
 
   components: {
     PiaAlert
-  }
+  },
+  
 }
 </script>
 

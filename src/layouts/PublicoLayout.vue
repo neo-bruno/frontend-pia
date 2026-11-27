@@ -234,7 +234,7 @@ export default {
     },
   },
 
-  methods: {
+  methods: {    
     irPrincipal() {
       this.$router.push("/").catch(() => {});
       window.scrollTo({
@@ -538,7 +538,7 @@ export default {
     // Recuperar ubicación GPS guardada.
     this.departamentoSeleccionado = ubicacionGuardada.departamento || "";
     this.municipioSeleccionado = ubicacionGuardada.municipio || "";
-    console.log('departamento y municipio: ', this.departamentoSeleccionado, this.municipioSeleccionado)
+    // console.log('departamento y municipio: ', this.departamentoSeleccionado, this.municipioSeleccionado)
   },
 
 };
