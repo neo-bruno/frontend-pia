@@ -87,16 +87,24 @@
             <v-icon v-else size="28">mdi-account-outline</v-icon>
           </div>
 
-          <div class="professional-info">
+          <div class="professional-info text-capitalize">
             <strong>{{ reserva.profesional }}</strong>
-            <span>Barbero profesional</span>
-            <span class="rating" v-if="reserva.calificacion">
-              <v-icon size="14">mdi-star</v-icon>
-              {{ reserva.calificacion }}
-              <template v-if="reserva.cantidadCalificaciones">
-                ({{ reserva.cantidadCalificaciones }})
-              </template>
+
+            <span v-if="reserva.profesionalTipos.length">
+              {{ reserva.profesionalTipos.join(' · ') }}
             </span>
+
+            <!-- TELÉFONO CON ENLACE A WHATSAPP -->
+            <a
+              v-if="reserva.profesionalTelefono"
+              class="professional-phone"
+              :href="getWhatsappProfesional(reserva.profesionalTelefono)"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <v-icon size="14" color="green">mdi-whatsapp</v-icon>
+              {{ reserva.profesionalTelefono }}
+            </a>
           </div>
         </div>
 
@@ -831,6 +839,7 @@ export default {
           reserva?.categoria ??
           "",
 
+                // Datos principales del profesional
         profesional:
           profesionalRaw?.nombre ??
           profesionalRaw?.nombre_completo ??
@@ -841,6 +850,32 @@ export default {
           profesionalRaw?.foto ??
           profesionalRaw?.imagen ??
           reserva?.profesional_foto ??
+          null,
+
+        profesionalTelefono:
+          profesionalRaw?.telefono ??
+          profesionalRaw?.telefono_persona ??
+          reserva?.profesional_telefono ??
+          "",
+
+        profesionalDescripcion:
+          profesionalRaw?.descripcion ??
+          reserva?.profesional_descripcion ??
+          "",
+
+        profesionalLema:
+          profesionalRaw?.lema ??
+          reserva?.profesional_lema ??
+          "",
+
+        profesionalSlug:
+          profesionalRaw?.slug ??
+          reserva?.profesional_slug ??
+          null,
+
+        profesionalFechaTrabajo:
+          profesionalRaw?.fecha_trabajo ??
+          reserva?.profesional_fecha_trabajo ??
           null,
 
         calificacion:
@@ -854,6 +889,11 @@ export default {
           profesionalRaw?.cantidadCalificaciones ??
           reserva?.cantidad_calificaciones ??
           null,
+
+        profesionalTipos:
+          profesionalRaw?.tipos ??
+          reserva?.profesional_tipos ??
+          [],
 
         negocio,
 
@@ -1107,6 +1147,24 @@ export default {
         name: "cliente.reprogramacion",
         params: { reservaId },
       });
+    },
+
+    getWhatsappProfesional(telefono) {
+      if (!telefono) return "";
+
+      // Eliminar espacios, guiones y otros caracteres
+      let numero = String(telefono).replace(/\D/g, "");
+
+      // Agregar el código internacional de Bolivia
+      if (!numero.startsWith("591")) {
+        numero = "591" + numero;
+      }
+
+      const mensaje = encodeURIComponent(
+        `Hola ${this.reserva.profesional}, tengo una reserva en PIA y quisiera comunicarme contigo.`
+      );
+
+      return `https://wa.me/${numero}?text=${mensaje}`;
     },
 
     irNegocio() {
@@ -1884,5 +1942,45 @@ export default {
   opacity: 0.45;
   cursor: not-allowed;
   filter: grayscale(0.4);
+}
+
+.professional-phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.btn-whatsapp-profesional {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  width: 100%;
+  max-width: 220px;
+  box-sizing: border-box;
+
+  padding: 10px 14px;
+  margin-top: 8px;
+
+  background-color: #25d366;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-whatsapp-profesional:hover {
+  background-color: #1ebe5d;
 }
 </style>

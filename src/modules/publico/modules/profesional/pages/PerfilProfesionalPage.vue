@@ -16,7 +16,7 @@
 
     <div class="header-actions">
 
-      <button class="header-btn">
+      <button class="header-btn" @click="compartirProfesional">
         <v-icon size="20">
           mdi-share-variant-outline
         </v-icon>
@@ -752,6 +752,40 @@ export default {
           "Error al verificar favorito del profesional:",
           error
         );
+      }
+    },
+
+    async compartirProfesional() {
+      const slug = this.profesional?.slug;
+
+      if (!slug) {
+        console.error("No se encontró el slug:", this.profesional);
+        this.$piaAlert.error("No se encontró el enlace del profesional");
+        return;
+      }
+
+      const enlace = `${window.location.origin}/profesional/${encodeURIComponent(slug)}`;
+      const nombre = this.profesional?.profesional?.nombre || "profesional";
+
+      try {
+        await window.navigator.share({
+          title: `Perfil de ${nombre} en PIA`,
+          text: `Mira el perfil de ${nombre} en PIA`,
+          url: enlace,
+        });
+      } catch (error) {
+        // El usuario puede cerrar el menú sin compartir.
+        if (error.name === "AbortError") return;
+
+        console.error("No se pudo abrir el menú de compartir:", error);
+
+        try {
+          await window.navigator.clipboard.writeText(enlace);
+          this.$piaAlert.success("Enlace del perfil copiado");
+        } catch (errorCopia) {
+          console.error("No se pudo copiar el enlace:", errorCopia);
+          window.prompt("Copia el enlace del perfil:", enlace);
+        }
       }
     },
 
