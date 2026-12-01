@@ -2,6 +2,8 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 import { createVuetify } from "vuetify";
 
+// import { StatusBar, Style } from "@capacitor/status-bar";
+
 import "@mdi/font/css/materialdesignicons.css";
 import "vuetify/styles";
 
@@ -16,18 +18,18 @@ import "sweetalert2/dist/sweetalert2.min.css";
 import { piaAlert } from "@/services/piaAlert";
 
 const vuetify = createVuetify({
-  theme: {
-    defaultTheme: "pia",
+	theme: {
+		defaultTheme: "pia",
 
-    themes: {
-      pia: piaTheme,
-    },
-  },
+		themes: {
+			pia: piaTheme,
+		},
+	},
 });
 
 const options = {
-  confirmButtonColor: "#38923b",
-  cancelButtonColor: "#b91300ff",
+	confirmButtonColor: "#38923b",
+	cancelButtonColor: "#b91300ff",
 };
 
 const app = createApp(App);
@@ -40,3 +42,7 @@ app.use(vuetify);
 app.config.globalProperties.$piaAlert = piaAlert;
 
 app.mount("#app");
+
+// StatusBar.setOverlaysWebView({ overlay: false });
+// StatusBar.setBackgroundColor({ color: "#008F87" });
+// StatusBar.setStyle({ style: Style.Light });
